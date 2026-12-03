@@ -1,6 +1,6 @@
 require 'test_helper'
 
-class CompressorTest < MiniTest::Test
+class CompressorTest < Minitest::Test
 
   def setup
     Jammit.load_configuration('test/config/assets.yml')

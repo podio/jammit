@@ -72,10 +72,25 @@ module Jammit
   # Load the complete asset configuration from the specified @config_path@.
   # If we're loading softly, don't let missing configuration error out.
   def self.load_configuration(config_path, soft=false)
-    exists = config_path && File.exists?(config_path)
+    exists = config_path && File.exist?(config_path)
     return false if soft && !exists
     raise MissingConfiguration, "could not find the \"#{config_path}\" configuration file" unless exists
-    conf = YAML.load(ERB.new(File.read(config_path)).result)
+    yaml_source = ERB.new(File.read(config_path)).result
+    # Psych 4 (default YAML loader on Ruby 3.1+) made YAML.load behave like
+    # safe_load by default, which rejects the anchors/aliases (e.g.
+    # "&js_test"/"*js_test") that assets.yml configs commonly use for
+    # sharing file lists between packages. assets.yml only ever contains
+    # plain scalars, arrays, and hashes (no custom Ruby types), so rather
+    # than reaching for YAML.unsafe_load (which would also re-permit
+    # arbitrary Ruby object types), explicitly opt in to alias resolution
+    # on Psych's safe loader, which keeps every other safety restriction
+    # intact. Older Psych (pre-4.0, bundled with Ruby <3.1) already allowed
+    # aliases via the plain YAML.load call, so fall back to that unchanged.
+    conf = if Gem::Version.new(Psych::VERSION) >= Gem::Version.new('4.0')
+      YAML.safe_load(yaml_source, aliases: true)
+    else
+      YAML.load(yaml_source)
+    end
 
     # Optionally overwrite configuration based on the environment.
     rails_env = (defined?(Rails) ? ::Rails.env : ENV['RAILS_ENV'] || "development")

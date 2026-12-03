@@ -1,7 +1,7 @@
 require 'test_helper'
 require 'zlib'
 
-class CommandLineTest < MiniTest::Test
+class CommandLineTest < Minitest::Test
 
   def teardown
     begin

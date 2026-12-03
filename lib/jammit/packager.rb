@@ -52,7 +52,7 @@ module Jammit
     # compression level. Ensures that the modification time of both both
     # variants is identical, for web server caching modules, as well as MHTML.
     def cache(package, extension, contents, output_dir, suffix=nil, mtime=nil)
-      FileUtils.mkdir_p(output_dir) unless File.exists?(output_dir)
+      FileUtils.mkdir_p(output_dir) unless File.exist?(output_dir)
       raise OutputNotWritable, "Jammit doesn't have permission to write to \"#{output_dir}\"" unless File.writable?(output_dir)
       mtime ||= latest_mtime package_for(package, extension.to_sym)[:paths]
       files = []
@@ -135,7 +135,7 @@ module Jammit
           cached.push Jammit.filename(name, extension, :mhtml) if Jammit.mhtml_enabled
         end
         cached.map! {|file| File.join(output_dir, file) }
-        if cached.any? {|file| !File.exists?(file) }
+        if cached.any? {|file| !File.exist?(file) }
           true
         else
           since = cached.map {|file| File.mtime(file) }.min

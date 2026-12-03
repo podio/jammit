@@ -14,7 +14,7 @@ class BrokenConfigurationTest < Minitest::Test
   end
 end
 
-class ConfigurationTest < MiniTest::Test
+class ConfigurationTest < Minitest::Test
   def test_disabled_compression
     Jammit.load_configuration('test/config/assets-compression-disabled.yml')
     assert !Jammit.compress_assets
@@ -27,7 +27,7 @@ class ConfigurationTest < MiniTest::Test
     packed = @compressor.compile_jst(glob('test/fixtures/src/*.jst'))
     assert_equal File.read('test/fixtures/jammed/jst_test.js'), packed
     packed = @compressor.compress_css(glob('test/fixtures/src/*.css'))
-    assert_equal packed, File.read('test/fixtures/jammed/css_test-uncompressed.css', { encoding: 'UTF-8'})
+    assert_equal packed, File.read('test/fixtures/jammed/css_test-uncompressed.css', encoding: 'UTF-8')
   end
 
   def test_css_compression

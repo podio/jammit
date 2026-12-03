@@ -25,7 +25,7 @@ module Jammit
       when template_ext
         render :js => (@contents = Jammit.packager.pack_templates(@package))
       when :css
-        render :text => generate_stylesheets, :content_type => 'text/css'
+        render :plain => generate_stylesheets, :content_type => 'text/css'
       end
       cache_package if perform_caching && (@extension != template_ext)
     rescue Jammit::PackageNotFound
@@ -80,8 +80,8 @@ module Jammit
 
     # Render the 404 page, if one exists, for any packages that don't.
     def package_not_found
-      return render(:file => NOT_FOUND_PATH, :status => 404) if File.exists?(NOT_FOUND_PATH)
-      render :text => "<h1>404: \"#{@package}\" asset package not found.</h1>", :status => 404
+      return render(:file => NOT_FOUND_PATH, :status => 404) if File.exist?(NOT_FOUND_PATH)
+      render :plain => "<h1>404: \"#{@package}\" asset package not found.</h1>", :status => 404
     end
 
   end

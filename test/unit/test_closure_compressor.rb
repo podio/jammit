@@ -1,6 +1,6 @@
 require 'test_helper'
 
-class ClosureCompressorTest < MiniTest::Test
+class ClosureCompressorTest < Minitest::Test
 
   def setup
     Jammit.load_configuration('test/config/assets-closure.yml').reload!
