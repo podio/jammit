@@ -76,18 +76,10 @@ module Jammit
     return false if soft && !exists
     raise MissingConfiguration, "could not find the \"#{config_path}\" configuration file" unless exists
     yaml_source = ERB.new(File.read(config_path)).result
-    # Psych 4 (default YAML loader on Ruby 3.1+) made YAML.load behave like
-    # safe_load by default, which rejects the anchors/aliases (e.g.
-    # "&js_test"/"*js_test") that assets.yml configs commonly use for
-    # sharing file lists between packages. assets.yml only ever contains
-    # plain scalars, arrays, and hashes (no custom Ruby types), so rather
-    # than reaching for YAML.unsafe_load (which would also re-permit
-    # arbitrary Ruby object types), explicitly opt in to alias resolution
-    # on Psych's safe loader, which keeps every other safety restriction
-    # intact. Older Psych (pre-4.0, bundled with Ruby <3.1) already allowed
-    # aliases via the plain YAML.load call, so fall back to that unchanged.
+    # Preserve YAML.load's Symbol support and allow configuration aliases
+    # without permitting arbitrary Ruby objects on Psych 4+.
     conf = if Gem::Version.new(Psych::VERSION) >= Gem::Version.new('4.0')
-      YAML.safe_load(yaml_source, aliases: true)
+      YAML.safe_load(yaml_source, permitted_classes: [Symbol], aliases: true)
     else
       YAML.load(yaml_source)
     end

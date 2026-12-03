@@ -37,15 +37,26 @@ class JammitControllerTest < ActionController::TestCase
   end
 
   def test_package_with_jst
-    get(:package, params: { package: 'jst_test', extension: 'jst' })
+    get_package('jst_test')
     assert_equal( File.read("#{ASSET_ROOT}/fixtures/jammed/jst_test.js"), @response.body )
     assert_match( /text\/javascript/, @response.headers['Content-Type'] )
   end
 
   def test_package_with_jst_mixed
-    get(:package, params: { package: 'js_test_with_templates', extension: 'jst' })
+    get_package('js_test_with_templates')
     assert_equal( File.read("#{ASSET_ROOT}/fixtures/jammed/jst_test.js"), @response.body )
     assert_match( /text\/javascript/, @response.headers['Content-Type'] )
+  end
+
+  private
+
+  def get_package(package)
+    parameters = { package: package, extension: 'jst' }
+    if ActionPack::VERSION::MAJOR < 5
+      get(:package, parameters)
+    else
+      get(:package, params: parameters)
+    end
   end
 
 end

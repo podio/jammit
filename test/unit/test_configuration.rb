@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'tempfile'
 
 class BrokenConfigurationTest < Minitest::Test
 
@@ -15,6 +16,39 @@ class BrokenConfigurationTest < Minitest::Test
 end
 
 class ConfigurationTest < Minitest::Test
+  def test_symbol_values_and_aliases
+    Tempfile.create(['jammit-assets', '.yml']) do |file|
+      file.write <<-YAML
+javascript_compressor: :jsmin
+css_compressor: :cssmin
+compressor_options: &compressor_options
+  :line_break: 40
+css_compressor_options: *compressor_options
+      YAML
+      file.flush
+
+      Jammit.load_configuration(file.path)
+
+      assert_equal :jsmin, Jammit.javascript_compressor
+      assert_equal :cssmin, Jammit.css_compressor
+      assert_equal({:line_break => 40}, Jammit.compressor_options)
+      assert_equal Jammit.compressor_options, Jammit.css_compressor_options
+    end
+  end
+
+  def test_arbitrary_ruby_objects_are_rejected
+    skip 'Psych before 4 uses the legacy YAML loader' if Gem::Version.new(Psych::VERSION) < Gem::Version.new('4.0')
+
+    Tempfile.create(['jammit-assets', '.yml']) do |file|
+      file.write("--- !ruby/object:Object {}\n")
+      file.flush
+
+      assert_raises(Psych::DisallowedClass) do
+        Jammit.load_configuration(file.path)
+      end
+    end
+  end
+
   def test_disabled_compression
     Jammit.load_configuration('test/config/assets-compression-disabled.yml')
     assert !Jammit.compress_assets
