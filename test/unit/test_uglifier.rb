@@ -1,6 +1,6 @@
 require 'test_helper'
 
-class UglifierText < MiniTest::Test
+class UglifierText < Minitest::Test
 
   def setup
     Jammit.load_configuration('test/config/assets-uglifier.yml').reload!

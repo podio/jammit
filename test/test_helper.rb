@@ -19,7 +19,7 @@ end
 require 'minitest/autorun'
 
 
-class MiniTest::Test
+class Minitest::Test
 
   PRECACHED_FILES = %w(
     test/precache/css_test-datauri.css

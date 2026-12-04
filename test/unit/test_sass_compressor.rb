@@ -1,6 +1,6 @@
 require 'test_helper'
 
-class SassCompressorTest < MiniTest::Test
+class SassCompressorTest < Minitest::Test
   def test_css_compression
     Jammit.load_configuration('test/config/assets-sass.yml')
 

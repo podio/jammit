@@ -1,6 +1,6 @@
 require 'test_helper'
 
-class WrongDirectoryTest < MiniTest::Test
+class WrongDirectoryTest < Minitest::Test
 
   def setup
     Jammit.load_configuration('test/config/assets.yml').reload!

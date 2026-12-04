@@ -72,10 +72,17 @@ module Jammit
   # Load the complete asset configuration from the specified @config_path@.
   # If we're loading softly, don't let missing configuration error out.
   def self.load_configuration(config_path, soft=false)
-    exists = config_path && File.exists?(config_path)
+    exists = config_path && File.exist?(config_path)
     return false if soft && !exists
     raise MissingConfiguration, "could not find the \"#{config_path}\" configuration file" unless exists
-    conf = YAML.load(ERB.new(File.read(config_path)).result)
+    yaml_source = ERB.new(File.read(config_path)).result
+    # Preserve YAML.load's Symbol support and allow configuration aliases
+    # without permitting arbitrary Ruby objects on Psych 4+.
+    conf = if Gem::Version.new(Psych::VERSION) >= Gem::Version.new('4.0')
+      YAML.safe_load(yaml_source, permitted_classes: [Symbol], aliases: true)
+    else
+      YAML.load(yaml_source)
+    end
 
     # Optionally overwrite configuration based on the environment.
     rails_env = (defined?(Rails) ? ::Rails.env : ENV['RAILS_ENV'] || "development")
